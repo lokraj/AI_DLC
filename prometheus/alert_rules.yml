@@ -1,0 +1,48 @@
+groups:
+  - name: yconnect_service_alerts
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.instance }} is down"
+          description: "{{ $labels.job }} target {{ $labels.instance }} has been unreachable for more than 5 minutes."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_responses_total{status=~"5.."}[5m])) by (job)
+            /
+            sum(rate(http_responses_total[5m])) by (job)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate on {{ $labels.job }}"
+          description: "More than 5% of requests are returning 5xx status codes on {{ $labels.job }} for the last 5 minutes."
+
+      - alert: DiskSpaceLow
+        expr: |
+          (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"}
+            /
+            node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}
+          ) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk space low on {{ $labels.instance }}"
+          description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 15% free space (more than 85% used)."
+
+      - alert: ExportUploadFailed
+        expr: increase(yconnect_export_upload_failures_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Export upload failure detected"
+          description: "One or more export uploads have failed in the last 5 minutes. Current failure count increase: {{ $value }}."

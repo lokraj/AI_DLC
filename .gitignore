@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.env
+
+# Node
+node_modules/
+frontend/build/
+
+# Docker
+backups/
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+nginx/ssl/
+*.pem
+*.key
+
+# Database
+*.sqlite3
+
+# Coverage
+htmlcov/
+.coverage

@@ -1,0 +1,30 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ["alertname", "job"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: "default"
+
+receivers:
+  - name: "default"
+    webhook_configs:
+      - url: "http://localhost:9095/webhook"
+        send_resolved: true
+    # Email configuration (uncomment and configure for production)
+    # email_configs:
+    #   - to: "ops-team@yamaha-yconnect.example.com"
+    #     from: "alertmanager@yamaha-yconnect.example.com"
+    #     smarthost: "smtp.example.com:587"
+    #     auth_username: "alertmanager@yamaha-yconnect.example.com"
+    #     auth_password: "<SMTP_PASSWORD>"
+    #     require_tls: true
+
+inhibit_rules:
+  - source_matchers:
+      - severity = "critical"
+    target_matchers:
+      - severity = "warning"
+    equal: ["job", "instance"]
